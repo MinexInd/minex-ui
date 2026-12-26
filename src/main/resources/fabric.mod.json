@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "minex-ui",
+	"version": "${version}",
+	"name": "Minex UI",
+	"description": "Lightweight vector UI primitives for MinexInd client mods.",
+	"authors": [
+		"MinexInd"
+	],
+	"license": "MIT",
+	"environment": "client",
+	"custom": {
+		"modmenu": {
+			"badges": ["library"]
+		}
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "${minecraft_range}",
+		"java": ">=${java}"
+	}
+}

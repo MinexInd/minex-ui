@@ -1,0 +1,121 @@
+package net.minex.ui.theme;
+
+public record UiTheme(
+	int panelBg,
+	int panelAccent,
+	int cardBg,
+	int cardBorder,
+	int controlBg,
+	int controlHover,
+	int controlBorder,
+	int accent,
+	int accentHover,
+	int danger,
+	int dangerHover,
+	int textPrimary,
+	int textMuted,
+	int textLabel,
+	int scrollbarBg,
+	int scrollbarThumb,
+	int rowHover,
+	int selectedFill,
+	int selectedBar,
+	int selectedText,
+	int tooltipBg,
+	int tooltipBorder,
+	int pad,
+	int gap
+) {
+	public static final UiTheme DEFAULT = new UiTheme(
+		0xF010101C,
+		0xFF4444CC,
+		0xFF141420,
+		0xFF333355,
+		0xFF222234,
+		0xFF32324D,
+		0xFF444466,
+		0xFF4466DD,
+		0xFF5577EE,
+		0xFFAA3344,
+		0xFFCC4455,
+		0xFFEAEAF2,
+		0xFF888899,
+		0xFF88BBFF,
+		0xFF1A1A28,
+		0xFF7777BB,
+		0x14FFFFFF,
+		0x33FFDD55,
+		0xFFFFDD55,
+		0xFFFFE899,
+		0xEE0D0D18,
+		0xFF555577,
+		14,
+		12
+	);
+
+	public static final UiTheme VANILLA_MINIMAL = new UiTheme(
+		0xD8101010,
+		0xFF6A6A6A,
+		0xC0181818,
+		0xFF505050,
+		0xFF2A2A2A,
+		0xFF3D3D3D,
+		0xFF666666,
+		0xFF4A7A4A,
+		0xFF5B915B,
+		0xFF993333,
+		0xFFBB4444,
+		0xFFFFFFFF,
+		0xFFAAAAAA,
+		0xFFE0E0E0,
+		0xFF141414,
+		0xFF808080,
+		0x1AFFFFFF,
+		0x33FFFFFF,
+		0xFFFFFFFF,
+		0xFFFFFFFF,
+		0xEE000000,
+		0xFF555555,
+		12,
+		10
+	);
+
+	public static final UiTheme HIGH_CONTRAST = new UiTheme(
+		0xFF000000,
+		0xFFFFFFFF,
+		0xFF0A0A0A,
+		0xFFFFFFFF,
+		0xFF111111,
+		0xFF2A2A2A,
+		0xFFFFFFFF,
+		0xFF0077FF,
+		0xFF3399FF,
+		0xFFCC0000,
+		0xFFFF2222,
+		0xFFFFFFFF,
+		0xFFD0D0D0,
+		0xFFFFFF55,
+		0xFF111111,
+		0xFFFFFFFF,
+		0x33FFFFFF,
+		0x44FFFF00,
+		0xFFFFFF00,
+		0xFFFFFF55,
+		0xFF000000,
+		0xFFFFFFFF,
+		12,
+		10
+	);
+
+	public UiTheme withAccent(int accentArgb, int accentHoverArgb) {
+		return new UiTheme(
+			panelBg, panelAccent, cardBg, cardBorder,
+			controlBg, controlHover, controlBorder,
+			accentArgb, accentHoverArgb, danger, dangerHover,
+			textPrimary, textMuted, textLabel,
+			scrollbarBg, scrollbarThumb, rowHover,
+			selectedFill, selectedBar, selectedText,
+			tooltipBg, tooltipBorder, pad, gap
+		);
+	}
+}

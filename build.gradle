@@ -1,0 +1,76 @@
+plugins {
+	id 'dev.kikugie.loom-back-compat'
+	id 'maven-publish'
+}
+
+version = "${property('mod.version')}+${sc.current.version}"
+group = property('maven_group')
+
+base {
+	archivesName = property('archives_base_name')
+}
+
+def javaVersion = sc.current.parsed.matches('>=26.1') ? JavaVersion.VERSION_25 : JavaVersion.VERSION_21
+
+stonecutter {
+	replacements.regex(sc.current.parsed.matches('<26.1')) {
+		replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
+		replace 'ctx\\.text\\(', 'ctx.drawString(', 'ctx\\.drawString\\(', 'ctx.text('
+		replace 'ctx\\.centeredText\\(', 'ctx.drawCenteredString(', 'ctx\\.drawCenteredString\\(', 'ctx.centeredText('
+		replace 'ctx\\.item\\(', 'ctx.renderItem(', 'ctx\\.renderItem\\(', 'ctx.item('
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${sc.current.version}"
+	loomx.applyMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${property('deps.fabric_loader')}"
+}
+
+def modVersion = project.version
+def minecraftRange = property('deps.minecraft_range')
+def javaRequirement = property('deps.java')
+
+processResources {
+	inputs.property 'version', modVersion
+	inputs.property 'minecraft_range', minecraftRange
+	inputs.property 'java', javaRequirement
+
+	filesMatching('fabric.mod.json') {
+		expand 'version': modVersion,
+			'minecraft_range': minecraftRange,
+			'java': javaRequirement
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = javaVersion.majorVersion as Integer
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = javaVersion
+	targetCompatibility = javaVersion
+}
+
+def archiveBaseName = property('archives_base_name')
+
+jar {
+	from(rootProject.file('LICENSE')) {
+		rename { "${it}_${archiveBaseName}" }
+	}
+}
+
+publishing {
+	publications {
+		create('mavenJava', MavenPublication) {
+			groupId = property('maven_group')
+			artifactId = property('archives_base_name')
+			version = project.version
+			from components.java
+		}
+	}
+	repositories {
+		mavenLocal()
+	}
+}
