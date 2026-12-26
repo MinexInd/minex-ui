@@ -16,6 +16,7 @@ public class UiSwatchPicker extends UiWidget {
 	private static final int COLS = 8;
 	private static final int STYLE_BTN_SIZE = 18;
 	private static final int STYLE_GAP = 2;
+	private static final int SECTION_GAP = 6;
 
 	private static final ChatFormatting[] COLORS = {
 		ChatFormatting.BLACK, ChatFormatting.DARK_BLUE, ChatFormatting.DARK_GREEN, ChatFormatting.DARK_AQUA,
@@ -46,7 +47,12 @@ public class UiSwatchPicker extends UiWidget {
 			return palW;
 		}
 		int styleW = STYLE_CODES.length * (STYLE_BTN_SIZE + STYLE_GAP) - STYLE_GAP;
-		return palW + 10 + styleW;
+		return palW + SECTION_GAP + styleW;
+	}
+
+	public int styleStartX() {
+		int palW = COLS * (SWATCH_SIZE + SWATCH_GAP) - SWATCH_GAP;
+		return getX() + palW + SECTION_GAP;
 	}
 
 	public void drawTooltip(UiCanvas canvas) {
@@ -82,8 +88,7 @@ public class UiSwatchPicker extends UiWidget {
 
 		if (showStyles) {
 			Font font = Minecraft.getInstance().font;
-			int palW = COLS * (SWATCH_SIZE + SWATCH_GAP) - SWATCH_GAP;
-			int bxStart = sx + palW + 10;
+			int bxStart = styleStartX();
 			for (int i = 0; i < STYLE_CODES.length; i++) {
 				int bx = bxStart + i * (STYLE_BTN_SIZE + STYLE_GAP);
 				boolean hot = mouseX >= bx && mouseX < bx + STYLE_BTN_SIZE
@@ -100,9 +105,8 @@ public class UiSwatchPicker extends UiWidget {
 		}
 	}
 
-	@Override
-	protected boolean handleClick(double mouseX, double mouseY, boolean left, boolean right) {
-		if (!left || !isMouseOver(mouseX, mouseY) || onPick == null) {
+	public boolean clickAt(double mouseX, double mouseY) {
+		if (!isMouseOver(mouseX, mouseY) || onPick == null) {
 			return false;
 		}
 		int sx = getX();
@@ -123,8 +127,7 @@ public class UiSwatchPicker extends UiWidget {
 		}
 
 		if (showStyles) {
-			int palW = COLS * (SWATCH_SIZE + SWATCH_GAP) - SWATCH_GAP;
-			int bxStart = sx + palW + 10;
+			int bxStart = styleStartX();
 			for (int i = 0; i < STYLE_CODES.length; i++) {
 				int bx = bxStart + i * (STYLE_BTN_SIZE + STYLE_GAP);
 				if (mouseX >= bx && mouseX < bx + STYLE_BTN_SIZE
@@ -135,6 +138,11 @@ public class UiSwatchPicker extends UiWidget {
 			}
 		}
 		return false;
+	}
+
+	@Override
+	protected boolean handleClick(double mouseX, double mouseY, boolean left, boolean right) {
+		return left && clickAt(mouseX, mouseY);
 	}
 
 	private static char colorCode(ChatFormatting f) {
