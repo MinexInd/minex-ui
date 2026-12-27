@@ -17,6 +17,9 @@ public class UiSwatchPicker extends UiWidget {
 	private static final int STYLE_BTN_SIZE = 18;
 	private static final int STYLE_GAP = 2;
 	private static final int SECTION_GAP = 6;
+	private static final int DOCK_PAD = 6;
+	private static final int DOCK_HEADER_H = 12;
+	private static final int DOCK_STYLE_H = 16;
 
 	private static final ChatFormatting[] COLORS = {
 		ChatFormatting.BLACK, ChatFormatting.DARK_BLUE, ChatFormatting.DARK_GREEN, ChatFormatting.DARK_AQUA,
@@ -30,15 +33,45 @@ public class UiSwatchPicker extends UiWidget {
 	private static final String[] STYLE_NAMES = {"Bold", "Italic", "Underline", "Strike", "Obfuscated", "Reset"};
 
 	private final boolean showStyles;
+	private final boolean docked;
 	private final Consumer<String> onPick;
 	private String hoveredTip;
 	private int hoveredX;
 	private int hoveredY;
 
+	private ChatFormatting activeColor;
+	private boolean activeBold;
+	private boolean activeItalic;
+	private boolean activeUnderline;
+	private boolean activeStrike;
+	private boolean activeObfuscated;
+
 	public UiSwatchPicker(int x, int y, boolean showStyles, Consumer<String> onPick) {
 		super(x, y, computeWidth(showStyles), 2 * SWATCH_SIZE + SWATCH_GAP, Component.empty());
 		this.showStyles = showStyles;
+		this.docked = false;
 		this.onPick = onPick;
+	}
+
+	private UiSwatchPicker(int x, int y, int width, Consumer<String> onPick) {
+		super(x, y, width, dockedHeight(width), Component.empty());
+		this.showStyles = true;
+		this.docked = true;
+		this.onPick = onPick;
+	}
+
+	public static UiSwatchPicker docked(int x, int y, int width, Consumer<String> onPick) {
+		return new UiSwatchPicker(x, y, width, onPick);
+	}
+
+	public static int dockedHeight(int width) {
+		int cell = dockedCellSize(width);
+		return DOCK_PAD + DOCK_HEADER_H + 2 * cell + SWATCH_GAP + 4 + DOCK_STYLE_H + DOCK_PAD;
+	}
+
+	private static int dockedCellSize(int width) {
+		int innerW = Math.max(80, width - DOCK_PAD * 2);
+		return Math.max(10, Math.min(20, (innerW - (COLS - 1) * SWATCH_GAP) / COLS));
 	}
 
 	public static int computeWidth(boolean showStyles) {
@@ -51,8 +84,21 @@ public class UiSwatchPicker extends UiWidget {
 	}
 
 	public int styleStartX() {
+		if (docked) {
+			return getX() + DOCK_PAD;
+		}
 		int palW = COLS * (SWATCH_SIZE + SWATCH_GAP) - SWATCH_GAP;
 		return getX() + palW + SECTION_GAP;
+	}
+
+	public void setActiveState(ChatFormatting color, boolean bold, boolean italic,
+			boolean underline, boolean strike, boolean obfuscated) {
+		this.activeColor = color;
+		this.activeBold = bold;
+		this.activeItalic = italic;
+		this.activeUnderline = underline;
+		this.activeStrike = strike;
+		this.activeObfuscated = obfuscated;
 	}
 
 	public void drawTooltip(UiCanvas canvas) {
@@ -65,10 +111,18 @@ public class UiSwatchPicker extends UiWidget {
 
 	@Override
 	protected void draw(UiCanvas canvas, int mouseX, int mouseY) {
+		hoveredTip = null;
+		if (docked) {
+			drawDocked(canvas, mouseX, mouseY);
+		} else {
+			drawInline(canvas, mouseX, mouseY);
+		}
+	}
+
+	private void drawInline(UiCanvas canvas, int mouseX, int mouseY) {
 		UiTheme t = theme();
 		int sx = getX();
 		int sy = getY();
-		hoveredTip = null;
 
 		for (int i = 0; i < COLORS.length; i++) {
 			int col = i % COLS;
@@ -76,12 +130,14 @@ public class UiSwatchPicker extends UiWidget {
 			int cx = sx + col * (SWATCH_SIZE + SWATCH_GAP);
 			int cy = sy + row * (SWATCH_SIZE + SWATCH_GAP);
 			boolean hot = mouseX >= cx && mouseX < cx + SWATCH_SIZE && mouseY >= cy && mouseY < cy + SWATCH_SIZE;
+			boolean active = COLORS[i] == activeColor;
 			if (hot) {
 				hoveredTip = colorName(COLORS[i]) + " (&" + colorCode(COLORS[i]) + ")";
 				hoveredX = mouseX;
 				hoveredY = mouseY;
 			}
-			canvas.fill(cx, cy, cx + SWATCH_SIZE, cy + SWATCH_SIZE, hot ? t.textPrimary() : t.controlBg());
+			canvas.fill(cx, cy, cx + SWATCH_SIZE, cy + SWATCH_SIZE,
+				(hot || active) ? t.textPrimary() : t.controlBg());
 			int argb = UiCanvas.opaque(colorRgb(COLORS[i]));
 			canvas.fill(cx + 2, cy + 2, cx + SWATCH_SIZE - 2, cy + SWATCH_SIZE - 2, argb);
 		}
@@ -93,22 +149,100 @@ public class UiSwatchPicker extends UiWidget {
 				int bx = bxStart + i * (STYLE_BTN_SIZE + STYLE_GAP);
 				boolean hot = mouseX >= bx && mouseX < bx + STYLE_BTN_SIZE
 					&& mouseY >= sy && mouseY < sy + STYLE_BTN_SIZE;
+				boolean active = isStyleActive(i);
 				if (hot) {
 					hoveredTip = STYLE_NAMES[i] + " (" + STYLE_CODES[i] + ")";
 					hoveredX = mouseX;
 					hoveredY = mouseY;
 				}
-				canvas.fill(bx, sy, bx + STYLE_BTN_SIZE, sy + STYLE_BTN_SIZE, hot ? t.controlHover() : t.controlBg());
-				canvas.outline(bx, sy, bx + STYLE_BTN_SIZE, sy + STYLE_BTN_SIZE, hot ? t.textPrimary() : t.controlBorder());
+				canvas.fill(bx, sy, bx + STYLE_BTN_SIZE, sy + STYLE_BTN_SIZE,
+					active ? t.selectedFill() : (hot ? t.controlHover() : t.controlBg()));
+				canvas.outline(bx, sy, bx + STYLE_BTN_SIZE, sy + STYLE_BTN_SIZE,
+					active ? t.accent() : (hot ? t.textPrimary() : t.controlBorder()));
 				canvas.centeredText(font, STYLE_LABELS[i], bx + STYLE_BTN_SIZE / 2, sy + 5, t.textPrimary());
 			}
 		}
+	}
+
+	private void drawDocked(UiCanvas canvas, int mouseX, int mouseY) {
+		UiTheme t = theme();
+		Font font = Minecraft.getInstance().font;
+		int x = getX();
+		int y = getY();
+		int w = getWidth();
+		int h = getHeight();
+		int innerX = x + DOCK_PAD;
+		int innerW = Math.max(80, w - DOCK_PAD * 2);
+
+		canvas.fill(x, y, x + w, y + h, t.cardBg());
+		canvas.outline(x, y, x + w, y + h, t.cardBorder());
+		canvas.text(font, "COLORS & STYLES", innerX, y + DOCK_PAD, t.textLabel(), false);
+
+		int cell = dockedCellSize(w);
+		int gridW = COLS * cell + (COLS - 1) * SWATCH_GAP;
+		int gridX = innerX + Math.max(0, (innerW - gridW) / 2);
+		int gridY = y + DOCK_PAD + DOCK_HEADER_H;
+
+		for (int i = 0; i < COLORS.length; i++) {
+			int col = i % COLS;
+			int row = i / COLS;
+			int cx = gridX + col * (cell + SWATCH_GAP);
+			int cy = gridY + row * (cell + SWATCH_GAP);
+			boolean hot = mouseX >= cx && mouseX < cx + cell && mouseY >= cy && mouseY < cy + cell;
+			boolean active = COLORS[i] == activeColor;
+			if (hot) {
+				hoveredTip = colorName(COLORS[i]) + " (&" + colorCode(COLORS[i]) + ")";
+				hoveredX = mouseX;
+				hoveredY = mouseY;
+			}
+			canvas.fill(cx, cy, cx + cell, cy + cell,
+				active ? t.textPrimary() : (hot ? t.textMuted() : t.controlBorder()));
+			canvas.fill(cx + 1, cy + 1, cx + cell - 1, cy + cell - 1, UiCanvas.opaque(colorRgb(COLORS[i])));
+		}
+
+		int styleY = gridY + 2 * cell + SWATCH_GAP + 4;
+		int count = STYLE_CODES.length;
+		int btnW = (innerW - (count - 1) * STYLE_GAP) / count;
+		for (int i = 0; i < count; i++) {
+			int bx = innerX + i * (btnW + STYLE_GAP);
+			int bw = (i == count - 1) ? (innerX + innerW - bx) : btnW;
+			boolean hot = mouseX >= bx && mouseX < bx + bw && mouseY >= styleY && mouseY < styleY + DOCK_STYLE_H;
+			boolean active = isStyleActive(i);
+			if (hot) {
+				hoveredTip = STYLE_NAMES[i] + " (" + STYLE_CODES[i] + ")";
+				hoveredX = mouseX;
+				hoveredY = mouseY;
+			}
+			canvas.fill(bx, styleY, bx + bw, styleY + DOCK_STYLE_H,
+				active ? t.selectedFill() : (hot ? t.controlHover() : t.controlBg()));
+			canvas.outline(bx, styleY, bx + bw, styleY + DOCK_STYLE_H,
+				active ? t.accent() : (hot ? t.textPrimary() : t.controlBorder()));
+			canvas.centeredText(font, STYLE_LABELS[i], bx + bw / 2, styleY + (DOCK_STYLE_H - 8) / 2, t.textPrimary());
+		}
+	}
+
+	private boolean isStyleActive(int index) {
+		return switch (index) {
+			case 0 -> activeBold;
+			case 1 -> activeItalic;
+			case 2 -> activeUnderline;
+			case 3 -> activeStrike;
+			case 4 -> activeObfuscated;
+			default -> false;
+		};
 	}
 
 	public boolean clickAt(double mouseX, double mouseY) {
 		if (!isMouseOver(mouseX, mouseY) || onPick == null) {
 			return false;
 		}
+		if (docked) {
+			return clickDocked(mouseX, mouseY);
+		}
+		return clickInline(mouseX, mouseY);
+	}
+
+	private boolean clickInline(double mouseX, double mouseY) {
 		int sx = getX();
 		int sy = getY();
 
@@ -135,6 +269,46 @@ public class UiSwatchPicker extends UiWidget {
 					onPick.accept(STYLE_CODES[i]);
 					return true;
 				}
+			}
+		}
+		return false;
+	}
+
+	private boolean clickDocked(double mouseX, double mouseY) {
+		int x = getX();
+		int y = getY();
+		int w = getWidth();
+		int innerX = x + DOCK_PAD;
+		int innerW = Math.max(80, w - DOCK_PAD * 2);
+
+		int cell = dockedCellSize(w);
+		int gridW = COLS * cell + (COLS - 1) * SWATCH_GAP;
+		int gridX = innerX + Math.max(0, (innerW - gridW) / 2);
+		int gridY = y + DOCK_PAD + DOCK_HEADER_H;
+
+		for (int i = 0; i < COLORS.length; i++) {
+			int col = i % COLS;
+			int row = i / COLS;
+			int cx = gridX + col * (cell + SWATCH_GAP);
+			int cy = gridY + row * (cell + SWATCH_GAP);
+			if (mouseX >= cx && mouseX < cx + cell && mouseY >= cy && mouseY < cy + cell) {
+				char code = colorCode(COLORS[i]);
+				if (code != '\0') {
+					onPick.accept("&" + code);
+					return true;
+				}
+			}
+		}
+
+		int styleY = gridY + 2 * cell + SWATCH_GAP + 4;
+		int count = STYLE_CODES.length;
+		int btnW = (innerW - (count - 1) * STYLE_GAP) / count;
+		for (int i = 0; i < count; i++) {
+			int bx = innerX + i * (btnW + STYLE_GAP);
+			int bw = (i == count - 1) ? (innerX + innerW - bx) : btnW;
+			if (mouseX >= bx && mouseX < bx + bw && mouseY >= styleY && mouseY < styleY + DOCK_STYLE_H) {
+				onPick.accept(STYLE_CODES[i]);
+				return true;
 			}
 		}
 		return false;

@@ -11,7 +11,8 @@ public class UiButton extends UiWidget {
 	public enum Style {
 		DEFAULT,
 		PRIMARY,
-		DANGER
+		DANGER,
+		SUBTLE_DANGER
 	}
 
 	private final Style style;
@@ -47,9 +48,15 @@ public class UiButton extends UiWidget {
 		int bg = switch (style) {
 			case PRIMARY -> hot ? t.accentHover() : t.accent();
 			case DANGER -> hot ? t.dangerHover() : t.danger();
+			case SUBTLE_DANGER -> (t.danger() & 0x00FFFFFF) | (hot ? 0x44000000 : 0x26000000);
 			case DEFAULT -> hot ? t.controlHover() : t.controlBg();
 		};
-		int border = this.active ? (hot ? t.textPrimary() : t.controlBorder()) : t.cardBorder();
+		int border = !this.active ? t.cardBorder() : switch (style) {
+			case PRIMARY -> hot ? t.textPrimary() : t.accentHover();
+			case SUBTLE_DANGER -> hot ? t.dangerHover() : t.danger();
+			case DANGER -> hot ? t.textPrimary() : t.dangerHover();
+			case DEFAULT -> hot ? t.textPrimary() : t.controlBorder();
+		};
 		int fg = this.active ? t.textPrimary() : t.textMuted();
 
 		canvas.fill(x, y, x + w, y + h, bg);

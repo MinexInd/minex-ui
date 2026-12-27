@@ -107,6 +107,60 @@ public record UiTheme(
 		10
 	);
 
+	public static final UiTheme OBSIDIAN_SLATE = new UiTheme(
+		0xEC111218,
+		0xFF2D3140,
+		0xFF181A22,
+		0xFF2A2D3A,
+		0xFF202330,
+		0xFF2A2E3F,
+		0xFF34394B,
+		0xFF5B8DEF,
+		0xFF729EF5,
+		0xFFC94A56,
+		0xFFD95B67,
+		0xFFECEFF4,
+		0xFF8A91A6,
+		0xFF9BB8F2,
+		0xFF101218,
+		0xFF34394B,
+		0x14FFFFFF,
+		0x2E5B8DEF,
+		0xFF5B8DEF,
+		0xFFECEFF4,
+		0xEB100416,
+		0xFF4A2A8A,
+		12,
+		10
+	);
+
+	public static final UiTheme MIDNIGHT_AMETHYST = new UiTheme(
+		0xEE12101A,
+		0xFF332D49,
+		0xFF191624,
+		0xFF2E2942,
+		0xFF231F33,
+		0xFF2F2A44,
+		0xFF3C3556,
+		0xFF8B6CEB,
+		0xFF9F84F2,
+		0xFFD15268,
+		0xFFE0647A,
+		0xFFF0EDF8,
+		0xFF938CA8,
+		0xFFB9A5F5,
+		0xFF110F19,
+		0xFF3C3556,
+		0x14FFFFFF,
+		0x338B6CEB,
+		0xFF8B6CEB,
+		0xFFF0EDF8,
+		0xEB100416,
+		0xFF532BA3,
+		12,
+		10
+	);
+
 	public UiTheme withAccent(int accentArgb, int accentHoverArgb) {
 		return new UiTheme(
 			panelBg, panelAccent, cardBg, cardBorder,

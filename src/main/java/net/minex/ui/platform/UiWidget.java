@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 //? if >=1.21.9 {
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 //?}
@@ -45,6 +46,10 @@ public abstract class UiWidget extends AbstractWidget {
 	}
 
 	protected boolean handleKey(int keyCode, int scanCode, int modifiers) {
+		return false;
+	}
+
+	protected boolean handleChar(int codePoint, int modifiers) {
 		return false;
 	}
 
@@ -132,6 +137,17 @@ public abstract class UiWidget extends AbstractWidget {
 		}
 		return super.keyPressed(event);
 	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		if (!this.active || !isWidgetVisible()) {
+			return false;
+		}
+		if (handleChar(event.codepoint(), 0)) {
+			return true;
+		}
+		return super.charTyped(event);
+	}
 	//?} else {
 	/*@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -172,6 +188,17 @@ public abstract class UiWidget extends AbstractWidget {
 			return true;
 		}
 		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	@Override
+	public boolean charTyped(char codePoint, int modifiers) {
+		if (!this.active || !isWidgetVisible()) {
+			return false;
+		}
+		if (handleChar(codePoint, modifiers)) {
+			return true;
+		}
+		return super.charTyped(codePoint, modifiers);
 	}
 	*///?}
 

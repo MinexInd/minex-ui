@@ -55,4 +55,20 @@ public final class UiInput {
 		/*return net.minecraft.client.gui.screens.Screen.hasShiftDown();
 		*///?}
 	}
+
+	public static boolean isControlDown() {
+		//? if >=1.21.9 {
+		return Minecraft.getInstance().hasControlDown();
+		//?} else {
+		/*return net.minecraft.client.gui.screens.Screen.hasControlDown();
+		*///?}
+	}
+
+	public static String getClipboard() {
+		return Minecraft.getInstance().keyboardHandler.getClipboard();
+	}
+
+	public static void setClipboard(String text) {
+		Minecraft.getInstance().keyboardHandler.setClipboard(text != null ? text : "");
+	}
 }

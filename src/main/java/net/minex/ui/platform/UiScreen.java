@@ -26,6 +26,11 @@ public abstract class UiScreen extends Screen {
 		this.theme = theme != null ? theme : UiTheme.DEFAULT;
 	}
 
+	protected <T extends UiWidget> T addThemed(T widget) {
+		widget.setTheme(theme());
+		return addRenderableWidget(widget);
+	}
+
 	protected void drawBackground(UiCanvas canvas) {
 	}
 

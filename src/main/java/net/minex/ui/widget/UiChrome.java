@@ -14,6 +14,12 @@ public final class UiChrome {
 		canvas.vLine(x + w - 1, y, y + h, theme.panelAccent());
 	}
 
+	public static void modal(UiCanvas canvas, int x, int y, int w, int h, UiTheme theme) {
+		canvas.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x44000000);
+		canvas.fill(x, y, x + w, y + h, theme.panelBg());
+		canvas.outline(x, y, x + w, y + h, theme.panelAccent());
+	}
+
 	public static void sectionCard(UiCanvas canvas, Font font, String title, int x, int y, int w, int h, UiTheme theme) {
 		canvas.fill(x, y, x + w, y + h, theme.cardBg());
 		canvas.outline(x, y, x + w, y + h, theme.cardBorder());
