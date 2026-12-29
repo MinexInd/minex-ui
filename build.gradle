@@ -10,7 +10,9 @@ base {
 	archivesName = property('archives_base_name')
 }
 
-def javaVersion = sc.current.parsed.matches('>=26.1') ? JavaVersion.VERSION_25 : JavaVersion.VERSION_21
+def javaVersion = sc.current.parsed.matches('>=26.1') ? JavaVersion.VERSION_25
+		: sc.current.parsed.matches('<1.21') ? JavaVersion.VERSION_17
+		: JavaVersion.VERSION_21
 
 stonecutter {
 	replacements.regex(sc.current.parsed.matches('<26.1')) {

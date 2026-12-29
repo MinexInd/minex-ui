@@ -202,6 +202,7 @@ public abstract class UiWidget extends AbstractWidget {
 	}
 	*///?}
 
+	//? if >=1.20.2 {
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
 		if (!this.active || !isWidgetVisible()) {
@@ -209,6 +210,15 @@ public abstract class UiWidget extends AbstractWidget {
 		}
 		return handleScroll(mouseX, mouseY, vertical);
 	}
+	//?} else {
+	/*@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double vertical) {
+		if (!this.active || !isWidgetVisible()) {
+			return false;
+		}
+		return handleScroll(mouseX, mouseY, vertical);
+	}
+	*///?}
 
 	@Override
 	protected void updateWidgetNarration(NarrationElementOutput output) {

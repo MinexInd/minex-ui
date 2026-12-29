@@ -67,11 +67,23 @@ public abstract class UiScreen extends Screen {
 		super.extractRenderState(ctx, mouseX, mouseY, delta);
 		drawForeground(canvas, mouseX, mouseY);
 	}
-	*///?} else {
+	*///?} elif >=1.20.2 {
 	/*@Override
 	public void renderBackground(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
 		super.renderBackground(ctx, mouseX, mouseY, delta);
 		drawBackground(new UiCanvas(ctx, mouseX, mouseY));
+	}
+
+	@Override
+	public void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
+		super.render(ctx, mouseX, mouseY, delta);
+		drawForeground(new UiCanvas(ctx, mouseX, mouseY), mouseX, mouseY);
+	}
+	*///?} else {
+	/*@Override
+	public void renderBackground(GuiGraphicsExtractor ctx) {
+		super.renderBackground(ctx);
+		drawBackground(new UiCanvas(ctx, 0, 0));
 	}
 
 	@Override
@@ -115,6 +127,7 @@ public abstract class UiScreen extends Screen {
 	}
 	*///?}
 
+	//? if >=1.20.2 {
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
 		if (handleScroll(mouseX, mouseY, horizontal, vertical)) {
@@ -122,6 +135,15 @@ public abstract class UiScreen extends Screen {
 		}
 		return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
 	}
+	//?} else {
+	/*@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double vertical) {
+		if (handleScroll(mouseX, mouseY, 0.0, vertical)) {
+			return true;
+		}
+		return super.mouseScrolled(mouseX, mouseY, vertical);
+	}
+	*///?}
 
 	@Override
 	public void onClose() {
