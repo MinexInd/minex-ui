@@ -327,8 +327,9 @@ public class UiRichTextField extends UiWidget {
 		int w = getWidth();
 		int h = getHeight();
 
-		canvas.fill(x, y, x + w, y + h, t.scrollbarBg());
-		canvas.outline(x, y, x + w, y + h, isFocused() ? t.accent() : t.controlBorder());
+		int r = Math.min(2, cornerRadius());
+		canvas.fillRounded(x, y, x + w, y + h, r, t.scrollbarBg());
+		canvas.outlineRounded(x, y, x + w, y + h, r, isFocused() ? t.accent() : t.controlBorder());
 
 		if (!canvas.pushScissor(x + 3, y + 1, x + w - 3, y + h - 1)) {
 			return;

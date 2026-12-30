@@ -161,6 +161,71 @@ public record UiTheme(
 		10
 	);
 
+	public static final UiTheme EMERALD_FORGE = new UiTheme(
+		0xEE111412,
+		0xFF2A362F,
+		0xFF171C19,
+		0xFF28332C,
+		0xFF1F2622,
+		0xFF2A342E,
+		0xFF35433A,
+		0xFF34B371,
+		0xFF46C683,
+		0xFFD45555,
+		0xFFE26666,
+		0xFFEDF4EF,
+		0xFF86998D,
+		0xFF7ED9A6,
+		0xFF0F1311,
+		0xFF35433A,
+		0x14FFFFFF,
+		0x2E34B371,
+		0xFF34B371,
+		0xFFEDF4EF,
+		0xEB0E1612,
+		0xFF2E6B4B,
+		12,
+		10
+	);
+
+	public static final UiTheme LIGHT_FROST = new UiTheme(
+		0xEEF0F2F7,
+		0xFFC5CBD8,
+		0xFFE4E8F0,
+		0xFFCCD2DE,
+		0xFFD9DEE8,
+		0xFFCDD4E1,
+		0xFFB4BCCE,
+		0xFF5B6CEB,
+		0xFF4657D6,
+		0xFFC94452,
+		0xFFB33644,
+		0xFF1A1D26,
+		0xFF5C6478,
+		0xFF3A499E,
+		0xFFD5DBE6,
+		0xFF9AA4B8,
+		0x14000000,
+		0x285B6CEB,
+		0xFF5B6CEB,
+		0xFF1A1D26,
+		0xF21E2028,
+		0xFF4A56B8,
+		12,
+		10
+	);
+
+	public boolean isLight() {
+		int r = (panelBg >>> 16) & 0xFF;
+		int g = (panelBg >>> 8) & 0xFF;
+		int b = panelBg & 0xFF;
+		return (r * 299 + g * 587 + b * 114) / 1000 > 140;
+	}
+
+	public int topHighlight() {
+		return isLight() ? 0x66FFFFFF : 0x1AFFFFFF;
+	}
+
 	public UiTheme withAccent(int accentArgb, int accentHoverArgb) {
 		return new UiTheme(
 			panelBg, panelAccent, cardBg, cardBorder,

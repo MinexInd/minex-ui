@@ -53,8 +53,21 @@ public class UiSlider extends UiWidget {
 		return Math.max(0.0, Math.min(1.0, v));
 	}
 
+	private int trackLeft() {
+		Font font = Minecraft.getInstance().font;
+		String label = getMessage().getString();
+		int labelW = label.isEmpty() ? 0 : Math.min(getWidth() / 2 - 8, font.width(label) + 8);
+		return getX() + labelW;
+	}
+
+	private int trackRight() {
+		return getX() + getWidth() - 32;
+	}
+
 	private void setFromMouse(double mouseX) {
-		double ratio = (mouseX - (getX() + 2)) / Math.max(1.0, getWidth() - 4.0);
+		int left = trackLeft();
+		int right = Math.max(left + 10, trackRight());
+		double ratio = (mouseX - left) / (double) (right - left);
 		if (UiInput.isShiftDown()) {
 			ratio = Math.round(ratio * 100.0) / 100.0;
 		}
@@ -64,31 +77,40 @@ public class UiSlider extends UiWidget {
 	@Override
 	protected void draw(UiCanvas canvas, int mouseX, int mouseY) {
 		UiTheme t = theme();
+		Font font = Minecraft.getInstance().font;
 		int x = getX();
 		int y = getY();
 		int w = getWidth();
 		int h = getHeight();
+		int r = cornerRadius() == 0 ? 0 : 1;
 		boolean hot = this.active && (highlighted() || dragging);
 
-		canvas.fill(x, y, x + w, y + h, t.cardBg());
-		canvas.outline(x, y, x + w, y + h, hot ? t.accent() : t.controlBorder());
-
-		int fillW = (int) Math.round((w - 4) * normalized);
-		if (fillW > 0) {
-			canvas.fill(x + 2, y + 2, x + 2 + fillW, y + h - 2, hot ? t.accentHover() : t.accent());
-		}
-
-		int thumbX = x + 2 + fillW - 2;
-		thumbX = Math.max(x + 2, Math.min(x + w - 6, thumbX));
-		canvas.fill(thumbX, y + 1, thumbX + 4, y + h - 1, t.textPrimary());
-
-		Font font = Minecraft.getInstance().font;
 		int textY = y + (h - 8) / 2;
+		canvas.text(font, getMessage(), x, textY, hot ? t.textPrimary() : t.textMuted(), false);
+
 		String readout = formatter.apply(normalized);
 		int readoutW = font.width(readout);
+		canvas.text(font, readout, x + w - readoutW, textY, t.textPrimary(), false);
 
-		canvas.text(font, getMessage(), x + 6, textY, t.textPrimary(), true);
-		canvas.text(font, readout, x + w - readoutW - 6, textY, t.textPrimary(), true);
+		int tLeft = trackLeft();
+		int tRight = Math.max(tLeft + 10, trackRight());
+		int tW = tRight - tLeft;
+		int trackH = 4;
+		int trackY = y + (h - trackH) / 2;
+
+		canvas.fillRounded(tLeft, trackY, tRight, trackY + trackH, r, t.scrollbarBg());
+		canvas.outlineRounded(tLeft, trackY, tRight, trackY + trackH, r, t.controlBorder());
+
+		int fillW = (int) Math.round(tW * normalized);
+		if (fillW > 0) {
+			canvas.fillGradientRounded(tLeft, trackY, tLeft + fillW, trackY + trackH, r, t.accentHover(), t.accent());
+		}
+
+		int knobSize = hot ? 10 : 8;
+		int knobX = Math.max(tLeft, Math.min(tRight - knobSize, tLeft + fillW - knobSize / 2));
+		int knobY = y + (h - knobSize) / 2;
+		canvas.fillRounded(knobX, knobY, knobX + knobSize, knobY + knobSize, r, t.isLight() ? t.textPrimary() : 0xFFFFFFFF);
+		canvas.outlineRounded(knobX, knobY, knobX + knobSize, knobY + knobSize, r, hot ? t.accentHover() : t.accent());
 	}
 
 	@Override
@@ -121,7 +143,8 @@ public class UiSlider extends UiWidget {
 			return false;
 		}
 		if (UiInput.isShiftDown()) {
-			setValue(normalized + (deltaX / Math.max(1.0, getWidth())) * 0.25, true);
+			int span = Math.max(10, trackRight() - trackLeft());
+			setValue(normalized + (deltaX / span) * 0.25, true);
 		} else {
 			setFromMouse(mouseX);
 		}

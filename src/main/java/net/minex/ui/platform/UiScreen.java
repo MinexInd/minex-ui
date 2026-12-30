@@ -7,7 +7,10 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 //?}
 import net.minecraft.network.chat.Component;
+import net.minex.ui.config.UiPreferences;
+import net.minex.ui.screen.UiSettingsScreen;
 import net.minex.ui.theme.UiTheme;
+import net.minex.ui.theme.UiThemeResolver;
 
 public abstract class UiScreen extends Screen {
 	protected final Screen parent;
@@ -18,16 +21,38 @@ public abstract class UiScreen extends Screen {
 		this.parent = parent;
 	}
 
-	public UiTheme theme() {
+	public UiTheme baseTheme() {
 		return theme;
+	}
+
+	public UiTheme theme() {
+		return UiThemeResolver.resolve(theme);
 	}
 
 	public void setTheme(UiTheme theme) {
 		this.theme = theme != null ? theme : UiTheme.DEFAULT;
 	}
 
+	protected boolean showHints() {
+		return UiPreferences.get().showHints;
+	}
+
+	protected int cornerRadius() {
+		return UiPreferences.get().cornerRadius();
+	}
+
+	protected void openUiSettings() {
+		if (this.minecraft != null) {
+			UiSettingsScreen settings = new UiSettingsScreen(this, this.theme);
+			//? if >=26.2
+			this.minecraft.gui.setScreen(settings);
+			//? else
+			//this.minecraft.setScreen(settings);
+		}
+	}
+
 	protected <T extends UiWidget> T addThemed(T widget) {
-		widget.setTheme(theme());
+		widget.setTheme(this.theme);
 		return addRenderableWidget(widget);
 	}
 

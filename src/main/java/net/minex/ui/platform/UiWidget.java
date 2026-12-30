@@ -10,7 +10,9 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 //?}
 import net.minecraft.network.chat.Component;
+import net.minex.ui.config.UiPreferences;
 import net.minex.ui.theme.UiTheme;
+import net.minex.ui.theme.UiThemeResolver;
 
 public abstract class UiWidget extends AbstractWidget {
 	private UiTheme theme = UiTheme.DEFAULT;
@@ -20,7 +22,11 @@ public abstract class UiWidget extends AbstractWidget {
 	}
 
 	public UiTheme theme() {
-		return theme;
+		return UiThemeResolver.resolve(theme);
+	}
+
+	protected int cornerRadius() {
+		return UiPreferences.get().cornerRadius();
 	}
 
 	public void setTheme(UiTheme theme) {

@@ -116,39 +116,45 @@ public class UiScrollList<T> extends UiWidget {
 		int y = getY();
 		int w = getWidth();
 		int h = getHeight();
+		int r = Math.min(2, cornerRadius());
 
-		canvas.fill(x, y, x + w, y + h, t.cardBg());
+		canvas.fillRounded(x, y, x + w, y + h, r, t.cardBg());
 
 		int sbX = x + w - SCROLLBAR_W;
-		canvas.fill(sbX, y + 1, sbX + SCROLLBAR_W - 1, y + h - 1, t.scrollbarBg());
+		canvas.fill(sbX, y + 3, sbX + SCROLLBAR_W - 2, y + h - 3, t.scrollbarBg());
 
 		int max = maxScroll();
 		if (max > 0 && !items.isEmpty()) {
 			int thumbH = thumbHeight();
-			int thumbY = y + 1 + (int) (((h - 2) - thumbH) * ((float) scrollOffset / max));
-			canvas.fill(sbX + 1, thumbY, sbX + SCROLLBAR_W - 1, thumbY + thumbH, t.scrollbarThumb());
+			int trackH = Math.max(1, h - 6);
+			int clampedThumb = Math.min(trackH, thumbH);
+			int thumbY = y + 3 + (int) ((trackH - clampedThumb) * ((float) scrollOffset / max));
+			canvas.fillRounded(sbX, thumbY, sbX + SCROLLBAR_W - 2, thumbY + clampedThumb, r == 0 ? 0 : 1, t.scrollbarThumb());
 		}
 
-		int innerW = w - SCROLLBAR_W - 1;
-		if (canvas.pushScissor(x + 1, y + 1, x + innerW, y + h - 1)) {
+		int innerW = w - SCROLLBAR_W - 2;
+		if (canvas.pushScissor(x + 2, y + 2, x + innerW, y + h - 2)) {
 			try {
 				for (int i = 0; i < items.size(); i++) {
-					int entryY = y + 1 + i * itemHeight - scrollOffset;
-					if (entryY + itemHeight < y + 1 || entryY > y + h - 1) {
+					int entryY = y + 2 + i * itemHeight - scrollOffset;
+					if (entryY + itemHeight < y + 2 || entryY > y + h - 2) {
 						continue;
 					}
 					T item = items.get(i);
-					boolean hovered = mouseX >= x + 1 && mouseX < x + innerW
+					boolean hovered = mouseX >= x + 2 && mouseX < x + innerW
 						&& mouseY >= entryY && mouseY < entryY + itemHeight;
 					boolean isSelected = item == selected;
 					if (isSelected) {
-						canvas.fill(x + 1, entryY, x + innerW, entryY + itemHeight, t.selectedFill());
-						canvas.fill(x + 1, entryY, x + 4, entryY + itemHeight, t.selectedBar());
+						int topFill = UiCanvas.withAlpha(t.accent(), t.isLight() ? 0x38 : 0x52);
+						int botFill = UiCanvas.withAlpha(t.accent(), t.isLight() ? 0x1E : 0x26);
+						canvas.fillGradientRounded(x + 2, entryY + 1, x + innerW - 1, entryY + itemHeight - 1, r, topFill, botFill);
+						canvas.outlineRounded(x + 2, entryY + 1, x + innerW - 1, entryY + itemHeight - 1, r, UiCanvas.withAlpha(t.accentHover(), 0xCC));
+						canvas.topBevel(x + 2, entryY + 2, x + innerW - 1, r, t.topHighlight());
 					} else if (hovered) {
-						canvas.fill(x + 1, entryY, x + innerW, entryY + itemHeight, t.rowHover());
+						canvas.fillRounded(x + 2, entryY + 1, x + innerW - 1, entryY + itemHeight - 1, r, t.rowHover());
 					}
 					if (renderer != null) {
-						renderer.render(canvas, item, x + 1, entryY, innerW - 1, itemHeight, hovered, isSelected, t);
+						renderer.render(canvas, item, x + 2, entryY, innerW - 3, itemHeight, hovered, isSelected, t);
 					}
 				}
 			} finally {
@@ -156,7 +162,7 @@ public class UiScrollList<T> extends UiWidget {
 			}
 		}
 
-		canvas.outline(x, y, x + w, y + h, t.cardBorder());
+		canvas.outlineRounded(x, y, x + w, y + h, r, t.cardBorder());
 	}
 
 	@Override
@@ -164,7 +170,7 @@ public class UiScrollList<T> extends UiWidget {
 		if (!left || !isMouseOver(mouseX, mouseY)) {
 			return false;
 		}
-		int innerW = getWidth() - SCROLLBAR_W - 1;
+		int innerW = getWidth() - SCROLLBAR_W - 2;
 		int localX = (int) mouseX - getX();
 		if (localX >= innerW) {
 			if (maxScroll() > 0) {
@@ -174,7 +180,7 @@ public class UiScrollList<T> extends UiWidget {
 			}
 			return false;
 		}
-		int idx = ((int) mouseY - (getY() + 1) + scrollOffset) / itemHeight;
+		int idx = ((int) mouseY - (getY() + 2) + scrollOffset) / itemHeight;
 		if (idx >= 0 && idx < items.size()) {
 			selected = items.get(idx);
 			if (onSelect != null) {
