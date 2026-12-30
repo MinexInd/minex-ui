@@ -47,11 +47,8 @@ public class UiButton extends UiWidget {
 		boolean hot = this.active && highlighted();
 
 		if (style == Style.PRIMARY && this.active) {
-			int top = hot ? t.accentHover() : UiCanvas.lerpColor(t.accentHover(), t.accent(), 0.25f);
-			int bot = hot ? t.accent() : UiCanvas.lerpColor(t.accent(), 0xFF000000, 0.14f);
-			canvas.fillGradientRounded(x, y, x + w, y + h, r, top, bot);
+			canvas.fillRounded(x, y, x + w, y + h, r, hot ? t.accentHover() : t.accent());
 			canvas.outlineRounded(x, y, x + w, y + h, r, hot ? t.textPrimary() : t.accentHover());
-			canvas.topBevel(x, y + 1, x + w, r, 0x33FFFFFF);
 		} else {
 			int bg = switch (style) {
 				case PRIMARY -> t.cardBg();
@@ -66,9 +63,6 @@ public class UiButton extends UiWidget {
 			};
 			canvas.fillRounded(x, y, x + w, y + h, r, bg);
 			canvas.outlineRounded(x, y, x + w, y + h, r, border);
-			if (this.active && style == Style.DEFAULT) {
-				canvas.topBevel(x, y + 1, x + w, r, t.topHighlight());
-			}
 		}
 
 		int fg = !this.active ? t.textMuted() : (style == Style.PRIMARY || style == Style.DANGER ? 0xFFFFFFFF : t.textPrimary());

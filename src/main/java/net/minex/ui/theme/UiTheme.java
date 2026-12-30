@@ -193,16 +193,16 @@ public record UiTheme(
 		0xFFC5CBD8,
 		0xFFE4E8F0,
 		0xFFCCD2DE,
-		0xFFD9DEE8,
-		0xFFCDD4E1,
-		0xFFB4BCCE,
+		0xFFE8ECF4,
+		0xFFD9E0EE,
+		0xFFB3BCD0,
 		0xFF5B6CEB,
 		0xFF4657D6,
 		0xFFC94452,
 		0xFFB33644,
 		0xFF1A1D26,
-		0xFF5C6478,
-		0xFF3A499E,
+		0xFF4B5366,
+		0xFF35449A,
 		0xFFD5DBE6,
 		0xFF9AA4B8,
 		0x14000000,
@@ -220,10 +220,6 @@ public record UiTheme(
 		int g = (panelBg >>> 8) & 0xFF;
 		int b = panelBg & 0xFF;
 		return (r * 299 + g * 587 + b * 114) / 1000 > 140;
-	}
-
-	public int topHighlight() {
-		return isLight() ? 0x66FFFFFF : 0x1AFFFFFF;
 	}
 
 	public UiTheme withAccent(int accentArgb, int accentHoverArgb) {

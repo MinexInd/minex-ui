@@ -145,11 +145,8 @@ public class UiScrollList<T> extends UiWidget {
 						&& mouseY >= entryY && mouseY < entryY + itemHeight;
 					boolean isSelected = item == selected;
 					if (isSelected) {
-						int topFill = UiCanvas.withAlpha(t.accent(), t.isLight() ? 0x38 : 0x52);
-						int botFill = UiCanvas.withAlpha(t.accent(), t.isLight() ? 0x1E : 0x26);
-						canvas.fillGradientRounded(x + 2, entryY + 1, x + innerW - 1, entryY + itemHeight - 1, r, topFill, botFill);
-						canvas.outlineRounded(x + 2, entryY + 1, x + innerW - 1, entryY + itemHeight - 1, r, UiCanvas.withAlpha(t.accentHover(), 0xCC));
-						canvas.topBevel(x + 2, entryY + 2, x + innerW - 1, r, t.topHighlight());
+						canvas.fillRounded(x + 2, entryY + 1, x + innerW - 1, entryY + itemHeight - 1, r, t.selectedFill());
+						canvas.outlineRounded(x + 2, entryY + 1, x + innerW - 1, entryY + itemHeight - 1, r, UiCanvas.withAlpha(t.accent(), 0xCC));
 					} else if (hovered) {
 						canvas.fillRounded(x + 2, entryY + 1, x + innerW - 1, entryY + itemHeight - 1, r, t.rowHover());
 					}

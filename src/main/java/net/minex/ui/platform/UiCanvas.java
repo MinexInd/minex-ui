@@ -166,16 +166,6 @@ public final class UiCanvas {
 		}
 	}
 
-	public void topBevel(int x1, int y, int x2, int radius, int argb) {
-		int w = x2 - x1;
-		if (w <= 4) {
-			return;
-		}
-		int[] insets = cornerInsets(radius, w, Math.max(4, radius * 2));
-		int in = insets.length > 0 ? insets[0] : 1;
-		ctx.fill(x1 + in, y, x2 - in, y + 1, argb);
-	}
-
 	public void softShadow(int x, int y, int w, int h, int radius) {
 		fillRounded(x + 2, y + 3, x + w + 2, y + h + 3, radius, 0x16000000);
 		fillRounded(x + 1, y + 2, x + w + 1, y + h + 2, radius, 0x22000000);
@@ -212,11 +202,19 @@ public final class UiCanvas {
 	}
 
 	public void centeredText(Font font, String text, int centerX, int y, int color) {
-		ctx.centeredText(font, text, centerX, y, opaque(color));
+		centeredText(font, text, centerX, y, color, false);
+	}
+
+	public void centeredText(Font font, String text, int centerX, int y, int color, boolean shadow) {
+		text(font, text, centerX - font.width(text) / 2, y, color, shadow);
 	}
 
 	public void centeredText(Font font, Component text, int centerX, int y, int color) {
-		ctx.centeredText(font, text, centerX, y, opaque(color));
+		centeredText(font, text, centerX, y, color, false);
+	}
+
+	public void centeredText(Font font, Component text, int centerX, int y, int color, boolean shadow) {
+		text(font, text, centerX - font.width(text) / 2, y, color, shadow);
 	}
 
 	public void item(ItemStack stack, int x, int y) {

@@ -10,11 +10,13 @@ import net.minex.ui.theme.UiTheme;
 
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
+import java.util.function.DoubleSupplier;
 
 public class UiSlider extends UiWidget {
 	private static final long DOUBLE_CLICK_MS = 320L;
 
 	private double normalized;
+	private final DoubleSupplier getter;
 	private final double defaultNormalized;
 	private final DoubleFunction<String> formatter;
 	private final DoubleConsumer onChange;
@@ -30,18 +32,34 @@ public class UiSlider extends UiWidget {
 			double initial, double defaultValue, DoubleFunction<String> formatter, DoubleConsumer onChange) {
 		super(x, y, width, height, label);
 		this.normalized = clamp01(initial);
+		this.getter = null;
+		this.defaultNormalized = clamp01(defaultValue);
+		this.formatter = formatter != null ? formatter : v -> Math.round(v * 100.0) + "%";
+		this.onChange = onChange;
+	}
+
+	public UiSlider(int x, int y, int width, int height, String label,
+			DoubleSupplier getter, double defaultValue, DoubleFunction<String> formatter, DoubleConsumer onChange) {
+		this(x, y, width, height, Component.literal(label), getter, defaultValue, formatter, onChange);
+	}
+
+	public UiSlider(int x, int y, int width, int height, Component label,
+			DoubleSupplier getter, double defaultValue, DoubleFunction<String> formatter, DoubleConsumer onChange) {
+		super(x, y, width, height, label);
+		this.getter = getter;
+		this.normalized = getter != null ? clamp01(getter.getAsDouble()) : clamp01(defaultValue);
 		this.defaultNormalized = clamp01(defaultValue);
 		this.formatter = formatter != null ? formatter : v -> Math.round(v * 100.0) + "%";
 		this.onChange = onChange;
 	}
 
 	public double value() {
-		return normalized;
+		return getter != null ? clamp01(getter.getAsDouble()) : normalized;
 	}
 
 	public void setValue(double value, boolean notify) {
 		double next = clamp01(value);
-		if (next != this.normalized) {
+		if (next != value()) {
 			this.normalized = next;
 			if (notify && onChange != null) {
 				onChange.accept(next);
@@ -84,11 +102,12 @@ public class UiSlider extends UiWidget {
 		int h = getHeight();
 		int r = cornerRadius() == 0 ? 0 : 1;
 		boolean hot = this.active && (highlighted() || dragging);
+		double cur = value();
 
 		int textY = y + (h - 8) / 2;
 		canvas.text(font, getMessage(), x, textY, hot ? t.textPrimary() : t.textMuted(), false);
 
-		String readout = formatter.apply(normalized);
+		String readout = formatter.apply(cur);
 		int readoutW = font.width(readout);
 		canvas.text(font, readout, x + w - readoutW, textY, t.textPrimary(), false);
 
@@ -101,9 +120,9 @@ public class UiSlider extends UiWidget {
 		canvas.fillRounded(tLeft, trackY, tRight, trackY + trackH, r, t.scrollbarBg());
 		canvas.outlineRounded(tLeft, trackY, tRight, trackY + trackH, r, t.controlBorder());
 
-		int fillW = (int) Math.round(tW * normalized);
+		int fillW = (int) Math.round(tW * cur);
 		if (fillW > 0) {
-			canvas.fillGradientRounded(tLeft, trackY, tLeft + fillW, trackY + trackH, r, t.accentHover(), t.accent());
+			canvas.fillRounded(tLeft, trackY, tLeft + fillW, trackY + trackH, r, t.accent());
 		}
 
 		int knobSize = hot ? 10 : 8;
@@ -144,7 +163,7 @@ public class UiSlider extends UiWidget {
 		}
 		if (UiInput.isShiftDown()) {
 			int span = Math.max(10, trackRight() - trackLeft());
-			setValue(normalized + (deltaX / span) * 0.25, true);
+			setValue(value() + (deltaX / span) * 0.25, true);
 		} else {
 			setFromMouse(mouseX);
 		}
@@ -166,7 +185,7 @@ public class UiSlider extends UiWidget {
 			return false;
 		}
 		double step = UiInput.isShiftDown() ? 0.01 : 0.05;
-		setValue(normalized + Math.signum(vertical) * step, true);
+		setValue(value() + Math.signum(vertical) * step, true);
 		return true;
 	}
 }
