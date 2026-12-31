@@ -67,4 +67,11 @@ public final class UiColumn {
 		}
 		return ws;
 	}
+
+	public static int clamp(int value, int min, int max) {
+		if (max < min) {
+			return min;
+		}
+		return Math.max(min, Math.min(max, value));
+	}
 }

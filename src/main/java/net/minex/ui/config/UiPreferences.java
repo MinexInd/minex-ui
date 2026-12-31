@@ -3,7 +3,7 @@ package net.minex.ui.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -104,7 +104,9 @@ public class UiPreferences {
 
 	private static Path pathFor(String scope) {
 		String fileName = "minex-ui".equals(scope) ? "minex-ui.json" : scope + "-ui.json";
-		return FabricLoader.getInstance().getConfigDir().resolve(fileName);
+		Minecraft mc = Minecraft.getInstance();
+		Path base = mc != null ? mc.gameDirectory.toPath() : Path.of(".");
+		return base.resolve("config").resolve(fileName);
 	}
 
 	public void sanitize() {

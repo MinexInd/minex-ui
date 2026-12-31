@@ -3,7 +3,7 @@
 	"id": "minex-ui",
 	"version": "${version}",
 	"name": "Minex UI",
-	"description": "Lightweight vector UI primitives for MinexInd client mods.",
+	"description": "Lightweight vector UI primitives for Minecraft client mods.",
 	"authors": [
 		"MinexInd"
 	],

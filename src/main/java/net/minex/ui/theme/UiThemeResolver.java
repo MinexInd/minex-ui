@@ -31,14 +31,12 @@ public final class UiThemeResolver {
 		int accent = base.accent();
 		int accentHover = base.accentHover();
 		int selectedFill = base.selectedFill();
-		int selectedBar = base.selectedBar();
 		int textLabel = base.textLabel();
 
 		if (prefs.accentOverride != 0) {
 			accent = UiCanvas.opaque(prefs.accentOverride);
 			accentHover = shiftBrightness(accent, base.isLight() ? -0.14f : 0.14f);
 			selectedFill = UiCanvas.withAlpha(accent, base.isLight() ? 0x28 : 0x36);
-			selectedBar = accent;
 			textLabel = shiftBrightness(accent, base.isLight() ? -0.18f : 0.25f);
 		}
 
@@ -61,12 +59,9 @@ public final class UiThemeResolver {
 			base.scrollbarThumb(),
 			base.rowHover(),
 			selectedFill,
-			selectedBar,
 			base.selectedText(),
 			base.tooltipBg(),
-			base.tooltipBorder(),
-			base.pad(),
-			base.gap()
+			base.tooltipBorder()
 		);
 	}
 

@@ -186,7 +186,7 @@ public final class UiCanvas {
 	}
 
 	public void text(Font font, String text, int x, int y, int color) {
-		ctx.text(font, text, x, y, opaque(color), true);
+		ctx.text(font, text, x, y, opaque(color), false);
 	}
 
 	public void text(Font font, String text, int x, int y, int color, boolean shadow) {
@@ -194,7 +194,7 @@ public final class UiCanvas {
 	}
 
 	public void text(Font font, Component text, int x, int y, int color) {
-		ctx.text(font, text, x, y, opaque(color), true);
+		ctx.text(font, text, x, y, opaque(color), false);
 	}
 
 	public void text(Font font, Component text, int x, int y, int color, boolean shadow) {
