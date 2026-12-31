@@ -7,20 +7,6 @@ public final class UiThemeResolver {
 	private UiThemeResolver() {
 	}
 
-	public static UiTheme presetTheme(UiPreferences.Preset preset) {
-		if (preset == null) {
-			return UiTheme.MIDNIGHT_AMETHYST;
-		}
-		return switch (preset) {
-			case MIDNIGHT_AMETHYST -> UiTheme.MIDNIGHT_AMETHYST;
-			case OBSIDIAN_SLATE -> UiTheme.OBSIDIAN_SLATE;
-			case EMERALD_FORGE -> UiTheme.EMERALD_FORGE;
-			case LIGHT_FROST -> UiTheme.LIGHT_FROST;
-			case VANILLA_MINIMAL -> UiTheme.VANILLA_MINIMAL;
-			case HIGH_CONTRAST -> UiTheme.HIGH_CONTRAST;
-		};
-	}
-
 	public static UiTheme resolve(UiTheme modBase) {
 		return resolve(modBase, UiPreferences.get());
 	}
@@ -33,14 +19,12 @@ public final class UiThemeResolver {
 
 		UiTheme base = switch (prefs.themeMode) {
 			case MOD_DEFAULT -> fallback;
+			case DARK -> UiTheme.OBSIDIAN_SLATE;
 			case LIGHT -> UiTheme.LIGHT_FROST;
-			case DARK -> prefs.preset == UiPreferences.Preset.LIGHT_FROST
-				? UiTheme.MIDNIGHT_AMETHYST
-				: presetTheme(prefs.preset);
 		};
 
-		int panelAlpha = Math.max(115, Math.min(255, Math.round(255f * (prefs.opacity / 100f))));
-		int cardAlpha = Math.max(125, Math.min(255, panelAlpha + 12));
+		int panelAlpha = Math.max(0, Math.min(255, Math.round(255f * (prefs.opacity / 100f))));
+		int cardAlpha = panelAlpha == 0 ? 0 : Math.min(255, Math.round(panelAlpha * 1.06f));
 		int panelBg = UiCanvas.withAlpha(base.panelBg(), panelAlpha);
 		int cardBg = UiCanvas.withAlpha(base.cardBg(), cardAlpha);
 

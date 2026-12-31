@@ -359,7 +359,7 @@ public class UiRichTextField extends UiWidget {
 			if (text.isEmpty() && !isFocused()) {
 				canvas.text(font, placeholder, textX, textY, t.textMuted(), false);
 			} else if (!text.isEmpty()) {
-				canvas.text(font, toComponent(), textX, textY, 0xFFFFFFFF, false);
+				canvas.text(font, toComponent(), textX, textY, t.textPrimary(), false);
 			}
 
 			if (isFocused() && (tickCounter / 6) % 2 == 0) {

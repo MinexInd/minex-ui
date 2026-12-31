@@ -105,7 +105,7 @@ public class UiSwatchPicker extends UiWidget {
 		if (hoveredTip != null) {
 			UiTheme t = theme();
 			canvas.tooltip(Minecraft.getInstance().font, hoveredTip, hoveredX, hoveredY,
-				t.tooltipBg(), t.tooltipBorder(), t.textPrimary());
+				t.tooltipBg(), t.tooltipBorder(), 0xFFF2F4FA);
 		}
 	}
 

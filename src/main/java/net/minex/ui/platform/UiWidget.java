@@ -16,17 +16,26 @@ import net.minex.ui.theme.UiThemeResolver;
 
 public abstract class UiWidget extends AbstractWidget {
 	private UiTheme theme = UiTheme.DEFAULT;
+	private UiPreferences preferences;
 
 	protected UiWidget(int x, int y, int width, int height, Component message) {
 		super(x, y, width, height, message);
 	}
 
 	public UiTheme theme() {
-		return UiThemeResolver.resolve(theme);
+		return UiThemeResolver.resolve(theme, preferences());
+	}
+
+	protected UiPreferences preferences() {
+		return preferences != null ? preferences : UiPreferences.get();
+	}
+
+	public void setPreferences(UiPreferences preferences) {
+		this.preferences = preferences;
 	}
 
 	protected int cornerRadius() {
-		return UiPreferences.get().cornerRadius();
+		return preferences().cornerRadius();
 	}
 
 	public void setTheme(UiTheme theme) {

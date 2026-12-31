@@ -15,6 +15,7 @@ import net.minex.ui.theme.UiThemeResolver;
 public abstract class UiScreen extends Screen {
 	protected final Screen parent;
 	private UiTheme theme = UiTheme.DEFAULT;
+	private UiPreferences preferences;
 
 	protected UiScreen(Component title, Screen parent) {
 		super(title);
@@ -26,24 +27,36 @@ public abstract class UiScreen extends Screen {
 	}
 
 	public UiTheme theme() {
-		return UiThemeResolver.resolve(theme);
+		return UiThemeResolver.resolve(theme, preferences());
 	}
 
 	public void setTheme(UiTheme theme) {
 		this.theme = theme != null ? theme : UiTheme.DEFAULT;
 	}
 
+	public UiPreferences preferences() {
+		return preferences != null ? preferences : UiPreferences.get();
+	}
+
+	protected void setPreferences(UiPreferences preferences) {
+		this.preferences = preferences;
+	}
+
+	protected void setPreferencesScope(String modId) {
+		this.preferences = UiPreferences.forMod(modId);
+	}
+
 	protected boolean showHints() {
-		return UiPreferences.get().showHints;
+		return preferences().showHints;
 	}
 
 	protected int cornerRadius() {
-		return UiPreferences.get().cornerRadius();
+		return preferences().cornerRadius();
 	}
 
 	protected void openUiSettings() {
 		if (this.minecraft != null) {
-			UiSettingsScreen settings = new UiSettingsScreen(this, this.theme);
+			UiSettingsScreen settings = new UiSettingsScreen(this, this.theme, preferences());
 			//? if >=26.2
 			this.minecraft.gui.setScreen(settings);
 			//? else
@@ -53,6 +66,7 @@ public abstract class UiScreen extends Screen {
 
 	protected <T extends UiWidget> T addThemed(T widget) {
 		widget.setTheme(this.theme);
+		widget.setPreferences(preferences());
 		return addRenderableWidget(widget);
 	}
 
