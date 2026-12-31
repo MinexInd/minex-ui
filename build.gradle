@@ -18,7 +18,6 @@ stonecutter {
 	replacements.regex(sc.current.parsed.matches('<26.1')) {
 		replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
 		replace 'ctx\\.text\\(', 'ctx.drawString(', 'ctx\\.drawString\\(', 'ctx.text('
-		replace 'ctx\\.centeredText\\(', 'ctx.drawCenteredString(', 'ctx\\.drawCenteredString\\(', 'ctx.centeredText('
 		replace 'ctx\\.item\\(', 'ctx.renderItem(', 'ctx\\.renderItem\\(', 'ctx.item('
 	}
 }
