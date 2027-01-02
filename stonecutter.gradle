@@ -1,0 +1,7 @@
+stonecutter.active '26.4'
+
+tasks.register('vendoredSources') {
+	group = 'build'
+	description = 'Packages preprocessed sources for every supported Minecraft version.'
+	dependsOn subprojects.collect { "${it.name}:vendoredSources" }
+}

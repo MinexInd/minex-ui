@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.bundling.Zip
+
 plugins {
 	id 'dev.kikugie.loom-back-compat'
 	id 'maven-publish'
@@ -59,6 +61,27 @@ def archiveBaseName = property('archives_base_name')
 jar {
 	from(rootProject.file('LICENSE')) {
 		rename { "${it}_${archiveBaseName}" }
+	}
+}
+
+def sourceModVersion = property('mod.version')
+def sourceMinecraftVersion = sc.current.version
+def sourceIsActive = sc.current.active
+def vendoredSourceDir = sourceIsActive
+		? rootProject.file('src/main/java/net/minex/ui')
+		: layout.buildDirectory.dir('generated/stonecutter/main/java/net/minex/ui')
+
+tasks.register('vendoredSources', Zip) {
+	group = 'build'
+	description = 'Packages preprocessed sources for one Minecraft version.'
+	archiveFileName = "${archiveBaseName}-${sourceModVersion}-mc${sourceMinecraftVersion}-src.zip"
+	destinationDirectory = rootProject.layout.buildDirectory.dir('vendored-sources')
+	from(vendoredSourceDir) {
+		into 'net/minex/ui'
+	}
+	from(rootProject.file('LICENSE'))
+	if (!sourceIsActive) {
+		dependsOn 'stonecutterGenerate'
 	}
 }
 

@@ -88,6 +88,7 @@ public class UiPreferences {
 			loaded.sanitize();
 			return loaded;
 		} catch (IOException | JsonParseException e) {
+			System.err.println("[minex-ui] Failed to load preferences from " + path + ": " + e.getMessage());
 			UiPreferences fallback = new UiPreferences();
 			fallback.configPath = path;
 			return fallback;
@@ -134,7 +135,8 @@ public class UiPreferences {
 		try {
 			Files.createDirectories(target.getParent());
 			Files.writeString(target, GSON.toJson(this));
-		} catch (IOException ignored) {
+		} catch (IOException e) {
+			System.err.println("[minex-ui] Failed to save preferences to " + target + ": " + e.getMessage());
 		}
 	}
 }

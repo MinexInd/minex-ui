@@ -34,7 +34,6 @@ run/
 
 # stonecutter
 
-stonecutter.gradle
 versions/*/build/
 versions/*/run/
 versions/*/.gradle/
